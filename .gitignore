@@ -42,3 +42,12 @@ htmlcov/
 .DS_Store
 Thumbs.db
 ```
+*.xlsx
+*.xls
+*.pdf
+*.docx
+*.doc
+*.pptx
+*.ppt
+*.odt
+*.rtf
