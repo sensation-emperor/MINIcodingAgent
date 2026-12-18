@@ -1,327 +1,74 @@
-# UnnatSystems Brahma Coder
+# MINIcodingAgent (Brahma Coder)
 
-**An Autonomous AI-Powered Coding Agent Operating System**
+**A C++23 multi-model autonomous AI coding agent harness featuring a modular kernel, task planner, repository indexer, SQLite/vector memory, CLI REPL, and optional Qt GUI.**
 
-UnnatSystems Brahma Coder is a high-performance C++23 application that orchestrates multiple AI models (both local and cloud-based) to perform complex software development tasks autonomously. The system features a professional Qt 6 GUI harness for visual workflow management, real-time monitoring, and seamless model switching.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## Core Mission
+> **Status:** Active Development · **Language:** C++23 · **Build System:** CMake 3.20+
 
-Build a **proper GUI harness** that allows users to:
-- Run local AI models (LM Studio, Ollama, llama.cpp, etc.)
-- Connect to cloud AI providers (OpenAI, Anthropic, Google, OpenRouter)
-- Manage multi-agent workflows with visual feedback
-- Monitor task execution, code generation, and testing in real-time
-- Control permissions, view logs, and manage conversations
+---
 
-## Quick Start
+## Overview
+
+**MINIcodingAgent** (also branded in project docs as **UnnatSystems Brahma Coder**) is a native C++23 coding agent runtime designed to orchestrate local and cloud LLM providers across repository indexing, planning, tool execution, and interactive CLI or optional Qt6/Qt5 GUI workflows.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    CLI["CLI / REPL (src/cli/)"] --> Kernel["Kernel & Scheduler (src/kernel/, src/scheduler/)"]
+    GUI["Optional Qt GUI (BUILD_GUI=ON, src/gui/)"] --> Kernel
+    Kernel --> Planner["TaskPlanner & TaskGraph (src/planner/, src/taskgraph/)"]
+    Planner --> Agents["Orchestrator & SpecializedAgents (src/agents/)"]
+    Agents --> Tools["ToolRegistry & Execution (src/tools/, src/execution/)"]
+    Agents --> Router["ModelRouter & ModelProvider (src/providers/)"]
+    Kernel --> Context["ContextEngine, ASTParser & RepoIndex (src/context/, src/parser/, src/repository/)"]
+    Context --> Storage["DatabaseEngine, VectorStore & KnowledgeGraph (src/database/, src/vector/, src/knowledge/)"]
+```
+
+## Implemented Modules (`src/`)
+
+| Subsystem | Directory / Key Files | Responsibility |
+|---|---|---|
+| **Kernel & Scheduling** | `src/kernel/Kernel.cpp`, `src/scheduler/scheduler.cpp`, `src/events/EventBus.cpp` | Core lifecycle, task scheduling, and event bus |
+| **Planning & Agents** | `src/planner/`, `src/taskgraph/`, `src/agents/Orchestrator.cpp`, `SpecializedAgents.cpp` | Task decomposition, tool parsing, and multi-agent orchestration |
+| **Model Routing** | `src/providers/ModelProvider.cpp`, `src/providers/ModelRouter.cpp`, `src/network/HttpClient.cpp` | Unified provider abstraction and routing |
+| **Code Intelligence & Memory** | `src/parser/ASTParser.cpp`, `src/repository/RepositoryIndex.cpp`, `src/database/DatabaseEngine.cpp`, `src/vector/VectorStore.cpp`, `src/knowledge/KnowledgeGraph.cpp` | AST/repo indexing, SQLite persistence, vector store, and knowledge graph |
+| **CLI & REPL** | `src/cli/Repl.cpp`, `CliSession.cpp`, `CommandRegistry.cpp`, `SlashCommand.cpp`, `TerminalRenderer.cpp` | Interactive and non-interactive terminal workflows |
+| **Optional Qt GUI** | `src/gui/Theme.cpp` (enabled via `-DBUILD_GUI=ON`) | Optional Qt6 / Qt5 desktop interface |
+
+## Quickstart
+
+### Prerequisites
+- CMake 3.20+
+- C++23 compiler (GCC 13+, Clang 16+, or MSVC 2022+)
+- Dependencies (via `vcpkg` or system packages): `fmt`, `spdlog`, `nlohmann_json`, `Boost` (`system`, `thread`), and optionally `CPR` and `Qt6`/`Qt5` (when `BUILD_GUI=ON`)
+
+### Build from Source
 
 ```bash
-# Clone repository
-git clone https://github.com/unnat-systems/brahma-coder.git
-cd brahma-coder
-
-# Build
+git clone https://github.com/sensation-emperor/MINIcodingAgent.git
+cd MINIcodingAgent
 mkdir build && cd build
+
+# Configure (CLI + tests enabled by default; add -DBUILD_GUI=ON for Qt GUI)
 cmake .. -DCMAKE_TOOLCHAIN_FILE=[vcpkg-root]/scripts/buildsystems/vcpkg.cmake
 cmake --build .
 
-# Run GUI
-./brahma_coder_gui
+# Run CLI binary
+./mini_coding_agent
 ```
 
-For detailed setup instructions, see [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) and [docs/MODEL_SETUP.md](docs/MODEL_SETUP.md).
+For full dependency and platform build notes, see [`BUILD.md`](BUILD.md) and [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md).
 
----
+## Documentation
 
-# Recommended Tech Stack
+- [`BUILD.md`](BUILD.md) — CMake, vcpkg, and system package build instructions
+- [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) — Setup and usage guide
+- [`docs/MODEL_SETUP.md`](docs/MODEL_SETUP.md) — Local and cloud model configuration
+- [`docs/AGENT_WORKFLOW.md`](docs/AGENT_WORKFLOW.md) — Agent orchestration workflow
+- [`docs/GUI_GUIDE.md`](docs/GUI_GUIDE.md) — Qt GUI usage and progress notes
 
-## Core Language
+## License
 
-### C++23
-
-**Why?**
-
-- Maximum performance
-- Excellent multithreading
-- GPU support
-- Low memory overhead
-- Easy native integrations
-- Good for long-running agent systems
-
-## Libraries
-
-- **Boost** - General utilities
-- **fmt** - Fast formatting
-- **spdlog** - Logging
-- **asio** - Async I/O
-- **range-v3** - Range operations
-
-## AI Runtime
-
-Use multiple providers with one abstraction: `ModelProvider`
-
-**Local:**
-- LM Studio
-- Ollama
-- llama.cpp
-- TensorRT-LLM
-
-**Cloud:**
-- OpenAI
-- Anthropic
-- Google
-- OpenRouter
-
-Never hardcode APIs - use the routing layer.
-
-## GUI
-
-### Qt 6
-
-**Reasons:**
-- Professional
-- Cross-platform
-- Fast
-- Native feeling
-- Excellent C++ support
-
-## Local Database
-
-### SQLite
-
-Stores everything:
-- Conversations
-- Tasks
-- Memory
-- Embeddings
-- Settings
-- Logs
-- Projects
-- Indexes
-- Agents
-- Permissions
-- Events
-- Metrics
-
-## Vector Database
-
-### Initially: SQLite + sqlite-vec
-
-### Later Options:
-- Qdrant
-- Milvus
-- Weaviate
-
-## Search Engine
-
-Hybrid retrieval combining:
-- BM25
-- Embeddings
-- AST search
-- Regex
-- Git history
-- Dependency graph
-
-## Parsing
-
-### Tree-sitter
-
-Supports: C++, Python, Rust, Go, Java, C#, TypeScript, JavaScript, PHP, Lua, etc.
-
-## AST
-
-Tree-sitter for structural analysis
-
-## LSP
-
-Language Server Protocol integration
-
-## Embeddings
-
-**Local Models:**
-- bge-large
-- nomic-embed
-- gte-large
-- e5-large
-
-## Message Bus
-
-- Boost ASIO, or
-- ZeroMQ, or
-- Custom Event Bus
-
-## Thread Pool
-
-Custom work-stealing scheduler with:
-- Priority queues
-- Fibers (optional)
-
-## JSON
-
-- nlohmann/json, or
-- simdjson
-
-## HTTP
-
-- CPR, or
-- libcurl
-
-## WebSocket
-
-Boost.Beast
-
-## Memory System
-
-SQLite + Embeddings + Knowledge Graph + Summaries
-
-## Code Execution
-
-- Docker
-- Firecracker
-- WSL
-- Linux namespaces
-
-## Sandbox
-
-Container runtime (Docker initially, Kubernetes later)
-
-## Logging
-
-spdlog
-
-## Testing
-
-- GoogleTest
-- Catch2
-- doctest
-
-## Dependency Injection
-
-Simple custom DI (avoid giant frameworks)
-
-## Build System
-
-CMake
-
-## Package Manager
-
-vcpkg or Conan
-
-## Repository Index
-
-Stores:
-- AST
-- Imports/Exports
-- Symbols
-- Call Graph
-- References
-- Inheritance
-- File Hashes/Checksums
-- Dependencies
-- Embeddings
-- Documentation
-- Git history
-
----
-
-# Internal Architecture
-
-```
-Application -> Kernel -> Scheduler -> Planner -> Agents -> Tools -> Memory -> Execution -> Verification -> Reflection -> UI
-```
-
----
-
-# Long-Term Vision
-
-Your system should eventually support:
-
-- Multi-agent orchestration
-- Parallel task graphs
-- Incremental repository indexing
-- Semantic retrieval
-- Automatic context compression
-- Self-reflection and critique
-- Tool/plugin marketplace
-- Model routing across local and cloud providers
-- Long-term memory and knowledge graphs
-- Multi-language code intelligence
-- Secure sandboxed execution
-- Workflow automation
-- Human approval checkpoints
-- Distributed execution across multiple machines
-- GPU-aware scheduling
-- Offline-first operation with optional cloud augmentation
-
----
-
-# High Level Architecture
-
-```
-                        USER
-                          |
-                          v
-                 Request Interpreter
-                          |
-            Intent + Constraints Parser
-                          |
-        +------------------+------------------+
-        v                  v                  v
- Planner Agent      Context Engine    Memory Engine
-        |                  |                  |
-        +------------------+------------------+
-                          v
-                 Task Graph Generator
-                          |
-            DAG / Workflow / Dependency Graph
-                          |
-        +------------------+------------------+
-        v                  v                  v
- Code Agent      Search Agent     Test Agent
-        v                  v                  v
- Documentation    Tool Runner    Terminal Agent
-        |                  |                  |
-        +------------------+------------------+
-                          v
-               Execution Environment
-                          v
-             Observation + Verification
-                          v
-              Reflection / Self Critique
-                          v
-             Continue / Retry / Finish
-```
-
-This is vastly simplified. Real systems are significantly more complicated.
-
----
-
-# Key Insight
-
-If your goal is to build a system comparable to Claude Code, Google Antigravity, Codex, or the latest agentic coding systems, you're no longer building "an AI model." You're building an **operating system around an LLM**.
-
-The LLM is often only **10-30%** of the total system.
-
-The remaining **70-90%** consists of orchestration, memory, planning, tools, execution environments, context management, verification, recovery, and hundreds of supporting systems.
-
----
-
-# Documentation
-
-- **[DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md)** - Current development progress tracking
-- **[PROJECT.md](PROJECT.md)** - Detailed technical specification
-- **[FEATURES_DEVELOPMENT_PLAN.md](FEATURES_DEVELOPMENT_PLAN.md)** - Feature roadmap
-- **[BUILD.md](BUILD.md)** - Build instructions
-- **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)** - Quick start guide
-- **[docs/GUI_GUIDE.md](docs/GUI_GUIDE.md)** - GUI usage documentation
-- **[docs/MODEL_SETUP.md](docs/MODEL_SETUP.md)** - Model configuration guide
-
----
-
-# License
-
-MIT License
-
----
-
-*Last updated: 2026-09-09*
+MIT License — see [`LICENSE`](LICENSE) for details.
